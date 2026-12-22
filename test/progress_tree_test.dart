@@ -859,10 +859,7 @@ void main() {
         final tree = ProgressTree<String>();
 
         expect(
-          () => tree.updateProgress(
-            NodeId('unknown'),
-            Progress.complete,
-          ),
+          () => tree.updateProgress(NodeId('unknown'), Progress.complete),
           throwsA(isA<NodeNotFoundException>()),
         );
       });
@@ -871,10 +868,7 @@ void main() {
         final tree = ProgressTree<String>();
 
         expect(
-          () => tree.updateProgress(
-            tree.rootId,
-            Progress.complete,
-          ),
+          () => tree.updateProgress(tree.rootId, Progress.complete),
           throwsA(isA<InvalidNodeOperationException>()),
         );
       });
@@ -896,10 +890,7 @@ void main() {
         final tree = ProgressTree<String>();
 
         expect(
-          () => tree.updateMode(
-            NodeId('unknown'),
-            ProgressMode.sequential,
-          ),
+          () => tree.updateMode(NodeId('unknown'), ProgressMode.sequential),
           throwsA(isA<NodeNotFoundException>()),
         );
       });
@@ -950,26 +941,17 @@ void main() {
         final tree = ProgressTree<String>();
 
         expect(
-          () => tree.moveInside(
-            NodeId('unknown'),
-            tree.rootId,
-          ),
+          () => tree.moveInside(NodeId('unknown'), tree.rootId),
           throwsA(isA<NodeNotFoundException>()),
         );
       });
 
       test('throws when destination node does not exist', () {
         final tree = ProgressTree<String>();
-        final leafId = tree.addLeaf(
-          parentId: tree.rootId,
-          value: 'A',
-        );
+        final leafId = tree.addLeaf(parentId: tree.rootId, value: 'A');
 
         expect(
-          () => tree.moveInside(
-            leafId,
-            NodeId('unknown'),
-          ),
+          () => tree.moveInside(leafId, NodeId('unknown')),
           throwsA(isA<NodeNotFoundException>()),
         );
       });
@@ -979,13 +961,9 @@ void main() {
       test('resets progress inside nested branches', () {
         final tree = ProgressTree<String>();
 
-        final branchId = tree.addBranch(
-          parentId: tree.rootId,
-        );
+        final branchId = tree.addBranch(parentId: tree.rootId);
 
-        final nestedBranchId = tree.addBranch(
-          parentId: branchId,
-        );
+        final nestedBranchId = tree.addBranch(parentId: branchId);
 
         final leafId = tree.addLeaf(
           parentId: nestedBranchId,

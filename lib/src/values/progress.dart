@@ -1,3 +1,4 @@
+/// Represents a normalized progress value between 0.0 and 1.0.
 final class Progress {
   final double value;
 

@@ -1,39 +1,265 @@
-<!--
-This README describes the package. If you publish this package to pub.dev,
-this README's contents appear on the landing page for your package.
+# Progress Tree
 
-For information about how to write a good package README, see the guide for
-[writing package pages](https://dart.dev/tools/pub/writing-package-pages).
+A Dart library for managing hierarchical progress through sequential and parallel structures.
 
-For general information about developing packages, see the Dart guide for
-[creating packages](https://dart.dev/tools/pub/create-packages)
-and the Flutter guide for
-[developing packages and plugins](https://flutter.dev/to/develop-packages).
--->
+Progress Tree is a library for modeling hierarchical progression through nested branches and leaves, tracking individual progress, and automatically calculating aggregate progress across the hierarchy.
 
-TODO: Put a short description of the package here that helps potential users
-know whether this package might be useful for them.
+## Installation
+
+Add `progress_tree` to your `pubspec.yaml`:
+
+```yaml
+dependencies:
+  progress_tree:
+    git:
+      url: https://github.com/hugo-probo/progress_tree.dart.git
+      ref: v1.0.0
+```
+
+Then run:
+
+```bash
+dart pub get
+```
 
 ## Features
 
-TODO: List what your package can do. Maybe include images, gifs, or videos.
+- **Hierarchical structure** – Organize structures using nested branches and leaves.
+- **Progress tracking** – Assign and update individual leaf progress.
+- **Sequential mode** – Manage child nodes in order, controlling their availability and how their progress contributes to the parent.
+- **Parallel mode** – Allow child nodes to progress independently and aggregate their progress into the parent.
+- **Weighted progress** – Assign different weights to nodes.
+- **Progress aggregation** – Automatically calculate progress throughout the tree.
+- **Dynamic operations** – Add, remove, move, and update nodes.
+- **Progress restoration** – Reconstruct a tree from existing node data.
+- **Generic values** – Associate custom data with leaf nodes.
 
-## Getting started
+Add `progress_tree` to your `pubspec.yaml`:
 
-TODO: List prerequisites and provide or point to information on how to
-start using the package.
-
-## Usage
-
-TODO: Include short and useful examples for package users. Add longer examples
-to `/example` folder.
-
-```dart
-const like = 'sample';
+```yaml
+dependencies:
+  progress_tree: ^1.0.0
 ```
 
-## Additional information
+Or run:
 
-TODO: Tell users more about the package: where to find more information, how to
-contribute to the package, how to file issues, what response they can expect
-from the package authors, and more.
+```bash
+dart pub add progress_tree
+```
+
+## Quick Start
+
+Create a progress tree and organize structures into branches and leaves.
+
+```dart
+import 'package:progress_tree/progress_tree.dart';
+
+void main() {
+  final tree = ProgressTree<String>(
+    rootLabel: 'Software Installation',
+  );
+
+  // Create a branch.
+  final installation = tree.addBranch(
+    parentId: tree.rootId,
+    label: 'Install Software',
+    mode: ProgressMode.sequential,
+  );
+
+  // Create leaves.
+  final download = tree.addLeaf(
+    parentId: installation,
+    value: 'Download package',
+  );
+
+  final extract = tree.addLeaf(
+    parentId: installation,
+    value: 'Extract files',
+  );
+
+  final configure = tree.addLeaf(
+    parentId: installation,
+    value: 'Configure installation',
+  );
+
+  // Update individual progress.
+  tree.updateProgress(download, Progress.complete);
+  tree.updateProgress(extract, Progress(0.5));
+  tree.updateProgress(configure, Progress.zero);
+
+  // Retrieve aggregate progress.
+  final root = tree.getNode(tree.rootId);
+
+  print('Overall progress: ${root.progress}');
+}
+```
+
+## Core Concepts
+
+### Progress Tree
+
+`ProgressTree<T>` is the main entry point for managing a hierarchical progress structure.
+
+The tree contains a root branch, which can contain other branches and leaves.
+
+### Branch
+
+A branch organizes child nodes and defines how their progress is aggregated.
+
+Branches support two progress modes:
+
+- **Sequential** – Progress follows the order of child nodes.
+- **Parallel** – Progress is aggregated across child nodes.
+
+Branches can contain other branches and leaves.
+
+### Leaf
+
+A leaf represents an individual item being tracked.
+
+Each leaf contains:
+
+- A generic value (`T`).
+- A progress value.
+- A weight used for progress calculation.
+
+### Progress
+
+`Progress` represents progress between `0.0` and `1.0`.
+
+```dart
+Progress.zero;
+Progress(0.5);
+Progress.complete;
+```
+
+## Managing Nodes
+
+### Add a Branch
+
+```dart
+final branch = tree.addBranch(
+  parentId: tree.rootId,
+  label: 'Preparation',
+  mode: ProgressMode.sequential,
+);
+```
+
+### Add a Leaf
+
+```dart
+final leaf = tree.addLeaf(
+  parentId: branch,
+  value: 'Prepare environment',
+);
+```
+
+### Update Progress
+
+```dart
+tree.updateProgress(leaf, Progress(0.5));
+```
+
+### Update Weight
+
+```dart
+tree.updateWeight(leaf, 2.0);
+```
+
+### Update Branch Mode
+
+```dart
+tree.updateMode(branch, ProgressMode.parallel);
+```
+
+### Update Leaf Value
+
+```dart
+tree.updateValue(leaf, 'Configure environment');
+```
+
+### Remove a Node
+
+```dart
+tree.remove(leaf);
+```
+
+### Reset Progress
+
+```dart
+tree.resetProgress();
+```
+
+## Loading Existing Nodes
+
+You can reconstruct a progress tree from existing node data using `ProgressTree.fromNodes()`.
+
+This is useful when restoring a previously saved tree.
+
+```dart
+final savedNodes = <ProgressNodeData<String>>[
+  ProgressBranchData<String>(
+    id: NodeId('root'),
+    parentId: null,
+    label: 'Project',
+    weight: 1.0,
+    mode: ProgressMode.parallel,
+  ),
+  ProgressLeafData<String>(
+    id: NodeId('task-1'),
+    parentId: NodeId('root'),
+    value: 'Complete documentation',
+    weight: 1.0,
+    progress: Progress(0.5),
+  ),
+];
+
+final tree = ProgressTree<String>.fromNodes(
+  nodes: savedNodes,
+);
+```
+
+## Progress Calculation
+
+Progress is calculated recursively throughout the hierarchy, from leaves to the root.
+
+Each leaf maintains its own progress, while each branch derives its progress from its children.
+
+The root branch represents the overall progress of the tree.
+
+### Weighted Progress Formula
+
+Each branch calculates its progress using the weighted average of its children:
+
+```text
+P = Σ(wᵢ × pᵢ) / Σ(wᵢ)
+```
+
+Where:
+
+- `P` = calculated branch progress.
+- `n` = number of child nodes.
+- `wᵢ` = weight of child `i`.
+- `pᵢ` = progress of child `i`.
+
+### Sequential and Parallel Modes
+
+Both modes use the same weighted progress formula but differ in child-node availability:
+
+- **Sequential mode** – Children become available in order as preceding children are completed.
+- **Parallel mode** – Children can progress independently.
+
+### Special Cases
+
+- Default node weight is `1.0`.
+- Empty branches have `0.0` progress.
+- Zero-weight children are excluded from the calculation.
+- If all children have zero weight, progress is `0.0`.
+
+## API Documentation
+
+For detailed API documentation, see the [API reference](https://pub.dev/documentation/progress_tree/latest/).
+
+## License
+
+This project is licensed under the [MIT License](LICENSE)

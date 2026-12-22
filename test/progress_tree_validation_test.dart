@@ -99,7 +99,6 @@ void main() {
     });
   });
 
-
   group('NodeId', () {
     test('rejects empty value', () {
       expect(() => NodeId(''), throwsArgumentError);
@@ -137,10 +136,7 @@ void main() {
     });
 
     test('equal IDs have equal hash codes', () {
-      expect(
-        NodeId('task-123').hashCode,
-        NodeId('task-123').hashCode,
-      );
+      expect(NodeId('task-123').hashCode, NodeId('task-123').hashCode);
     });
 
     test('throws when value is empty', () {

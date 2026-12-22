@@ -1,15 +1,14 @@
 name: progress_tree
-description: A starting point for Dart libraries or applications.
+description: A Dart library for managing hierarchical progress through sequential and parallel structures.
 version: 1.0.0
-# repository: https://github.com/my_org/my_repo
+homepage: https://github.com/hugo-probo/progress_tree.dart
+repository: https://github.com/hugo-probo/progress_tree.dart
 
 environment:
   sdk: ^3.14.3
 
-# Add regular dependencies here.
 dependencies:
   uuid: ^4.7.0
-  # path: ^1.9.0
 
 dev_dependencies:
   lints: ^6.0.0

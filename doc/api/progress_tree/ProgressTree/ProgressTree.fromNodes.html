@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the ProgressTree.fromNodes constructor from Class ProgressTree from the progress_tree library, for the Dart programming language.">
+  <title>ProgressTree.fromNodes constructor - ProgressTree - progress_tree library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">progress_tree</a></li>
+    <li><a href="../../progress_tree/">progress_tree.dart</a></li>
+    <li><a href="../../progress_tree/ProgressTree-class.html">ProgressTree<span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></a></li>
+    <li class="self-crumb">ProgressTree.fromNodes factory constructor</li>
+  </ol>
+  <div class="self-name">ProgressTree.fromNodes</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="progress_tree&#47;ProgressTree-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">ProgressTree&lt;<wbr><span class="type-parameter">T</span>&gt;.fromNodes</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">ProgressTree&lt;<wbr><span class="type-parameter">T</span>&gt;.fromNodes</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="fromNodes-param-nodes"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../progress_tree/ProgressNodeData-class.html">ProgressNodeData</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">nodes</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a progress tree from an existing collection of nodes.</p>
+<p>Validates the supplied nodes and their hierarchical relationships.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">factory ProgressTree.fromNodes({required List&lt;ProgressNodeData&lt;T&gt;&gt; nodes}) {
+  if (nodes.isEmpty) {
+    throw const InvalidProgressTreeException(
+      &#39;Progress tree cannot be empty.&#39;,
+    );
+  }
+
+  final nodeMap = &lt;NodeId, _ProgressNode&lt;T&gt;&gt;{};
+
+  &#47;&#47; 1. Create internal nodes.
+  for (final data in nodes) {
+    if (nodeMap.containsKey(data.id)) {
+      throw InvalidProgressTreeException(&#39;Duplicate node ID: ${data.id}&#39;);
+    }
+
+    if (!data.weight.isFinite || data.weight &lt; 0) {
+      throw InvalidProgressTreeException(
+        &#39;Invalid weight for node: ${data.id}&#39;,
+      );
+    }
+
+    if (data is ProgressBranchData&lt;T&gt;) {
+      nodeMap[data.id] = _ProgressBranch&lt;T&gt;(
+        id: data.id,
+        parentId: data.parentId,
+        label: data.label,
+        weight: data.weight,
+        mode: data.mode,
+      );
+    } else if (data is ProgressLeafData&lt;T&gt;) {
+      nodeMap[data.id] = _ProgressLeaf&lt;T&gt;(
+        id: data.id,
+        parentId: data.parentId,
+        label: data.label,
+        weight: data.weight,
+        value: data.value,
+        progress: data.progress,
+      );
+    }
+  }
+
+  &#47;&#47; 2. Identify the root.
+  final roots = nodeMap.values
+      .where((node) =&gt; node.parentId == null)
+      .toList();
+
+  if (roots.length != 1 || roots.first is! _ProgressBranch&lt;T&gt;) {
+    throw const InvalidProgressTreeException(
+      &#39;Progress tree must have exactly one branch root.&#39;,
+    );
+  }
+
+  final root = roots.first;
+
+  &#47;&#47; 3. Reconstruct parent-child relationships.
+  for (final node in nodeMap.values) {
+    if (node.id == root.id) continue;
+
+    if (node.parentId == node.id) {
+      throw InvalidProgressTreeException(
+        &#39;A node cannot be its own parent: ${node.id}&#39;,
+      );
+    }
+
+    final parent = nodeMap[node.parentId];
+
+    if (parent == null) {
+      throw InvalidProgressTreeException(
+        &#39;Parent not found for node: ${node.id}&#39;,
+      );
+    }
+
+    if (parent is! _ProgressBranch&lt;T&gt;) {
+      throw InvalidProgressTreeException(
+        &#39;Parent must be a branch: ${node.parentId}&#39;,
+      );
+    }
+
+    parent.childrenIds.add(node.id);
+  }
+
+  &#47;&#47; 4. Validate that every node is reachable from the root.
+  final visited = &lt;NodeId&gt;{};
+  final pending = &lt;NodeId&gt;[root.id];
+
+  while (pending.isNotEmpty) {
+    final currentId = pending.removeLast();
+
+    if (!visited.add(currentId)) {
+      throw InvalidProgressTreeException(
+        &#39;Circular relationship detected at node: $currentId&#39;,
+      );
+    }
+
+    final current = nodeMap[currentId];
+
+    if (current is _ProgressBranch&lt;T&gt;) {
+      pending.addAll(current.childrenIds);
+    }
+  }
+
+  if (visited.length != nodeMap.length) {
+    throw InvalidProgressTreeException(
+      &#39;Tree contains nodes that are not reachable from the root.&#39;,
+    );
+  }
+
+  &#47;&#47; 5. Create tree and recalculate aggregate progress.
+  final tree = ProgressTree&lt;T&gt;._(nodes: nodeMap, rootId: root.id);
+
+  tree._recalculateAllProgress();
+
+  return tree;
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">progress_tree</a></li>
+    <li><a href="../../progress_tree/">progress_tree</a></li>
+    <li><a href="../../progress_tree/ProgressTree-class.html">ProgressTree<span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></a></li>
+    <li class="self-crumb">ProgressTree.fromNodes factory constructor</li>
+</ol>
+
+    <h5>ProgressTree class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    progress_tree
+      1.0.0
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

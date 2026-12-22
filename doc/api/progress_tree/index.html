@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="progress_tree library API docs, for the Dart programming language.">
+  <title>progress_tree library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">progress_tree</a></li>
+    <li class="self-crumb">progress_tree.dart</li>
+  </ol>
+  <div class="self-name">progress_tree</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar=""
+    data-below-sidebar="progress_tree&#47;progress_tree-library-sidebar.html">
+  
+    <div>
+      
+
+      <h1>
+        <span class="kind-library">progress_tree</span>
+        library 
+ 
+
+      </h1>
+    </div>
+
+    
+
+
+    <section class="summary offset-anchor" id="classes">
+      <h2>Classes</h2>
+      <dl>
+          <dt id="NodeId">
+  <span class="name "><a href="../progress_tree/NodeId-class.html">NodeId</a></span> 
+
+</dt>
+<dd>
+  A unique identifier for a node in a progress tree.
+</dd>
+
+          <dt id="Progress">
+  <span class="name "><a href="../progress_tree/Progress-class.html">Progress</a></span> 
+
+</dt>
+<dd>
+  Represents a normalized progress value between 0.0 and 1.0.
+</dd>
+
+          <dt id="ProgressBranchData">
+  <span class="name "><a href="../progress_tree/ProgressBranchData-class.html">ProgressBranchData</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Stores the data and configuration of a branch in a progress tree.
+</dd>
+
+          <dt id="ProgressBranchView">
+  <span class="name "><a href="../progress_tree/ProgressBranchView-class.html">ProgressBranchView</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Represents a read-only view of a branch.
+</dd>
+
+          <dt id="ProgressLeafData">
+  <span class="name "><a href="../progress_tree/ProgressLeafData-class.html">ProgressLeafData</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Stores the data and progress value of a leaf in a progress tree.
+</dd>
+
+          <dt id="ProgressLeafView">
+  <span class="name "><a href="../progress_tree/ProgressLeafView-class.html">ProgressLeafView</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Represents a read-only view of a leaf.
+</dd>
+
+          <dt id="ProgressNodeData">
+  <span class="name "><a href="../progress_tree/ProgressNodeData-class.html">ProgressNodeData</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Base class containing the data shared by all progress tree nodes.
+</dd>
+
+          <dt id="ProgressNodeView">
+  <span class="name "><a href="../progress_tree/ProgressNodeView-class.html">ProgressNodeView</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Represents a read-only view of a node in the progress tree.
+</dd>
+
+          <dt id="ProgressTree">
+  <span class="name "><a href="../progress_tree/ProgressTree-class.html">ProgressTree</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A hierarchical tree for managing and calculating progress.
+</dd>
+
+      </dl>
+    </section>
+
+    <section class="summary offset-anchor" id="enums">
+      <h2>Enums</h2>
+      <dl>
+          <dt id="ProgressAvailability">
+  <span class="name "><a href="../progress_tree/ProgressAvailability.html">ProgressAvailability</a></span> 
+
+</dt>
+<dd>
+  Describes whether progress can currently be updated for a node.
+</dd>
+
+          <dt id="ProgressMode">
+  <span class="name "><a href="../progress_tree/ProgressMode.html">ProgressMode</a></span> 
+
+</dt>
+<dd>
+  Defines how a branch aggregates the progress of its children.
+</dd>
+
+      </dl>
+    </section>
+
+
+
+
+
+
+
+
+    <section class="summary offset-anchor" id="exceptions">
+      <h2>Exceptions / Errors</h2>
+      <dl>
+          <dt id="InvalidNodeOperationException">
+  <span class="name "><a href="../progress_tree/InvalidNodeOperationException-class.html">InvalidNodeOperationException</a></span> 
+
+</dt>
+<dd>
+  Indicates that an operation is invalid for the specified node.
+</dd>
+
+          <dt id="InvalidProgressTreeException">
+  <span class="name "><a href="../progress_tree/InvalidProgressTreeException-class.html">InvalidProgressTreeException</a></span> 
+
+</dt>
+<dd>
+  Indicates that the progress tree contains an invalid structure or configuration.
+</dd>
+
+          <dt id="NodeNotFoundException">
+  <span class="name "><a href="../progress_tree/NodeNotFoundException-class.html">NodeNotFoundException</a></span> 
+
+</dt>
+<dd>
+  Indicates that the requested node does not exist in the tree.
+</dd>
+
+          <dt id="ProgressTreeException">
+  <span class="name "><a href="../progress_tree/ProgressTreeException-class.html">ProgressTreeException</a></span> 
+
+</dt>
+<dd>
+  Base exception for errors encountered while managing a progress tree.
+</dd>
+
+      </dl>
+    </section>
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">progress_tree</a></li>
+    <li class="self-crumb">progress_tree.dart</li>
+</ol>
+
+    <h5><span class="package-name">progress_tree</span> <span class="package-kind">package</span></h5>
+    <ol>
+      <li class="section-title">Libraries</li>
+      <li><a href="../progress_tree/">progress_tree</a></li>
+</ol>
+
+  </div>
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+    <h5>progress_tree library</h5>
+  </div><!--/sidebar-offcanvas-right-->
+</main>
+<footer>
+  <span class="no-break">
+    progress_tree
+      1.0.0
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

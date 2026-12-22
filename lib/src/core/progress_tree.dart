@@ -10,10 +10,20 @@ part 'components/nodes/progress_node.dart';
 part 'components/nodes/progress_branch.dart';
 part 'components/nodes/progress_leaf.dart';
 
+/// A hierarchical tree for managing and calculating progress.
+///
+/// A progress tree consists of branches and leaves.
+/// Branches organize nodes and define how their progress is aggregated.
+/// Leaves hold values and individual progress.
+///
+/// Supports sequential and parallel progress modes.
 class ProgressTree<T> {
   final Map<NodeId, _ProgressNode<T>> _nodes;
   final NodeId rootId;
 
+  /// Creates a new empty progress tree.
+  ///
+  /// The tree starts with a root branch.
   ProgressTree({
     String? rootLabel,
     ProgressMode rootMode = ProgressMode.parallel,
@@ -30,6 +40,9 @@ class ProgressTree<T> {
 
   ProgressTree._({required this._nodes, required this.rootId});
 
+  /// Creates a progress tree from an existing collection of nodes.
+  ///
+  /// Validates the supplied nodes and their hierarchical relationships.
   factory ProgressTree.fromNodes({required List<ProgressNodeData<T>> nodes}) {
     if (nodes.isEmpty) {
       throw const InvalidProgressTreeException(
@@ -137,14 +150,16 @@ class ProgressTree<T> {
       );
     }
 
-    // 4. Create tree and recalculate aggregate progress.
+    // 5. Create tree and recalculate aggregate progress.
     final tree = ProgressTree<T>._(nodes: nodeMap, rootId: root.id);
 
     tree._recalculateAllProgress();
 
     return tree;
   }
+
   /* PROPERTIES */
+
   Progress get overallProgress =>
       (_nodes[rootId] as _ProgressBranch<T>).aggregateProgress;
 
@@ -157,6 +172,10 @@ class ProgressTree<T> {
   int get leafCount => _nodes.values.whereType<_ProgressLeaf<T>>().length;
 
   /* ADDING NODES */
+
+  /// Adds a new branch to the tree.
+  ///
+  /// A branch can contain other branches and leaves.
   NodeId addBranch({
     required NodeId parentId,
     String? label,
@@ -189,6 +208,9 @@ class ProgressTree<T> {
     return nodeId;
   }
 
+  /// Adds a new leaf to the tree.
+  ///
+  /// A leaf represents an individual item that holds a value and progress.
   NodeId addLeaf({
     required NodeId parentId,
     required T value,
@@ -224,6 +246,10 @@ class ProgressTree<T> {
   }
 
   /* UPDATING NODES */
+
+  /// Updates the progress of a leaf.
+  ///
+  /// Progress must be within the range of 0.0 to 1.0.
   void updateProgress(NodeId id, Progress progress) {
     final node = _nodes[id];
 
@@ -242,6 +268,9 @@ class ProgressTree<T> {
     _recalculateAncestors(node.parentId);
   }
 
+  /// Updates the weight of a node.
+  ///
+  /// Weight determines the node's contribution to its parent's aggregate progress.
   void updateWeight(NodeId id, double weight) {
     _validateWeight(weight);
 
@@ -256,6 +285,10 @@ class ProgressTree<T> {
     _recalculateAncestors(node.parentId);
   }
 
+  /// Changes the progress aggregation mode of a branch.
+  ///
+  /// Sequential branches require children to progress in order,
+  /// while parallel branches allow children to progress independently.
   void updateMode(NodeId id, ProgressMode mode) {
     final node = _nodes[id];
 
@@ -270,6 +303,7 @@ class ProgressTree<T> {
     node.mode = mode;
   }
 
+  /// Updates the label of a node.
   void updateLabel(NodeId id, {required String? label}) {
     final node = _nodes[id];
 
@@ -280,6 +314,7 @@ class ProgressTree<T> {
     node.label = label;
   }
 
+  /// Updates the value associated with a leaf.
   void updateValue(NodeId id, T value) {
     final node = _nodes[id];
 
@@ -297,6 +332,8 @@ class ProgressTree<T> {
   }
 
   /* REMOVING AND RESETTING */
+
+  /// Removes a node and its descendants from the tree.
   void remove(NodeId id) {
     final node = _nodes[id];
 
@@ -317,6 +354,7 @@ class ProgressTree<T> {
     _recalculateAncestors(parent.id);
   }
 
+  /// Removes all nodes (except root) from the tree and restores its initial structure.
   void clear() {
     final root = _nodes[rootId] as _ProgressBranch<T>;
 
@@ -328,11 +366,16 @@ class ProgressTree<T> {
     root.aggregateProgress = Progress.zero;
   }
 
+  /// Resets the progress of a node and its descendants.
   void resetProgress() {
     _resetBranch(_nodes[rootId] as _ProgressBranch<T>);
   }
 
   /* MOVING NODES */
+
+  /// Moves a node before another node within the same parent branch.
+  ///
+  /// The target node determines the new position.
   void moveBefore(NodeId id, NodeId targetId) {
     _validateMove(id, targetId);
 
@@ -342,6 +385,9 @@ class ProgressTree<T> {
     _moveToPosition(id, targetParent, targetId, after: false);
   }
 
+  /// Moves a node after another node within the same parent branch.
+  ///
+  /// The target node determines the new position.
   void moveAfter(NodeId id, NodeId targetId) {
     _validateMove(id, targetId);
 
@@ -351,6 +397,9 @@ class ProgressTree<T> {
     _moveToPosition(id, targetParent, targetId, after: true);
   }
 
+  /// Moves a node inside another branch.
+  ///
+  /// The target branch becomes the node's new parent.
   void moveInside(NodeId id, NodeId parentId) {
     _validateMove(id, parentId);
 
@@ -360,14 +409,20 @@ class ProgressTree<T> {
   }
 
   /* QUERYING NODES */
+
+  /// Checks whether the tree contains a node with the given identifier.
   bool containsNode(NodeId id) {
     return _nodes.containsKey(id);
   }
 
+  /// Returns the root node of the tree.
   ProgressNodeView<T> getRoot() {
     return _toNodeView(_nodes[rootId]!);
   }
 
+  /// Returns the node with the given identifier.
+  ///
+  /// Throws [NodeNotFoundException] if the node does not exist.
   ProgressNodeView<T> getNode(NodeId id) {
     final node = _nodes[id];
 
@@ -378,6 +433,7 @@ class ProgressTree<T> {
     return _toNodeView(node);
   }
 
+  /// Returns the direct children of the specified branch.
   List<ProgressNodeView<T>> getChildren(NodeId branchId) {
     final branch = _getBranch(branchId);
 
@@ -387,6 +443,7 @@ class ProgressTree<T> {
   }
 
   /* INTERNAL CALCULATION & HELPER */
+
   bool _isNodeComplete(_ProgressNode<T> node) {
     if (node is _ProgressLeaf<T>) {
       return node.progress == Progress.complete;
@@ -550,10 +607,10 @@ class ProgressTree<T> {
     final node = _nodes[id]!;
     final oldParent = _getBranch(node.parentId!);
 
-    // Remove from old position first.
+    /// Remove from old position first.
     oldParent.childrenIds.remove(id);
 
-    // Find the insertion position after removal.
+    /// Find the insertion position after removal.
     final targetIndex = targetId == null
         ? newParent.childrenIds.length
         : newParent.childrenIds.indexOf(targetId) + (after ? 1 : 0);
@@ -561,7 +618,7 @@ class ProgressTree<T> {
     newParent.childrenIds.insert(targetIndex, id);
     node.parentId = newParent.id;
 
-    // Recalculate affected branches.
+    /// Recalculate affected branches.
     _recalculateAncestors(oldParent.id);
 
     if (oldParent.id != newParent.id) {
@@ -619,7 +676,7 @@ class ProgressTree<T> {
       return ProgressAvailability.enabled;
     }
 
-    // Sequential: only the first incomplete child is enabled.
+    /// Sequential: only the first incomplete child is enabled.
     for (final childId in parent.childrenIds) {
       final child = _nodes[childId]!;
 

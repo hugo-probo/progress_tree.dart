@@ -3,6 +3,7 @@ import '../values/progress.dart';
 import '../enums/progress_availability.dart';
 import '../enums/progress_mode.dart';
 
+/// Represents a read-only view of a node in the progress tree.
 sealed class ProgressNodeView<T> {
   final NodeId id;
   final NodeId? parentId;
@@ -23,6 +24,7 @@ sealed class ProgressNodeView<T> {
   });
 }
 
+/// Represents a read-only view of a branch.
 final class ProgressBranchView<T> extends ProgressNodeView<T> {
   final ProgressMode mode;
   final List<NodeId> childrenIds;
@@ -40,6 +42,7 @@ final class ProgressBranchView<T> extends ProgressNodeView<T> {
   });
 }
 
+/// Represents a read-only view of a leaf.
 final class ProgressLeafView<T> extends ProgressNodeView<T> {
   final T value;
 
