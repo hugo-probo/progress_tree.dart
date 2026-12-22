@@ -1,0 +1,1 @@
+enum ProgressMode { sequential, parallel }

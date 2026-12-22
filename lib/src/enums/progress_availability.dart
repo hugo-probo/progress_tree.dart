@@ -1,0 +1,1 @@
+enum ProgressAvailability { enabled, disabled }
