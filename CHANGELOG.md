@@ -1,5 +1,13 @@
 # Changelog
 
+
+
+## 1.1.0  -  2026-12-23
+
+- Add `completeSubtree()` to mark all descendant leaf nodes as completed.
+- Add support for exporting progress trees into node data using `toNodes()`.
+- Update documentation and examples.
+
 ## 1.0.0  -  2026-12-22
 
 - Initial release.

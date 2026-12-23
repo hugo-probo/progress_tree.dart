@@ -1,6 +1,6 @@
 name: progress_tree
 description: A Dart library for managing hierarchical progress through sequential and parallel structures.
-version: 1.0.0
+version: 1.1.0
 homepage: https://github.com/hugo-probo/progress_tree.dart
 repository: https://github.com/hugo-probo/progress_tree.dart
 
