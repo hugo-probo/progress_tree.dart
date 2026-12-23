@@ -4,24 +4,6 @@ A Dart library for managing hierarchical progress through sequential and paralle
 
 Progress Tree is a library for modeling hierarchical progression through nested branches and leaves, tracking individual progress, and automatically calculating aggregate progress across the hierarchy.
 
-## Installation
-
-Add `progress_tree` to your `pubspec.yaml`:
-
-```yaml
-dependencies:
-  progress_tree:
-    git:
-      url: https://github.com/hugo-probo/progress_tree.dart.git
-      ref: v1.0.0
-```
-
-Then run:
-
-```bash
-dart pub get
-```
-
 ## Features
 
 - **Hierarchical structure** – Organize structures using nested branches and leaves.
@@ -31,8 +13,10 @@ dart pub get
 - **Weighted progress** – Assign different weights to nodes.
 - **Progress aggregation** – Automatically calculate progress throughout the tree.
 - **Dynamic operations** – Add, remove, move, and update nodes.
-- **Progress restoration** – Reconstruct a tree from existing node data.
-- **Generic values** – Associate custom data with leaf nodes.
+- **Node data conversion** – Export tree structures into node data and reconstruct trees from existing node data, supporting external serialization and persistence.
+- **Generic leaf values** – Attach application-specific data to leaf nodes, allowing progress tracking to be associated with your own objects without requiring a separate lookup.
+
+## Installation
 
 Add `progress_tree` to your `pubspec.yaml`:
 
@@ -54,43 +38,82 @@ Create a progress tree and organize structures into branches and leaves.
 ```dart
 import 'package:progress_tree/progress_tree.dart';
 
+class DownloadTask {
+  final String url;
+  final String filename;
+  final String destination;
+  final int expectedBytes;
+
+  const DownloadTask({
+    required this.url,
+    required this.filename,
+    required this.destination,
+    required this.expectedBytes,
+  });
+}
+
 void main() {
-  final tree = ProgressTree<String>(
-    rootLabel: 'Software Installation',
+  // 1. Create a download tree.
+  final tree = ProgressTree<DownloadTask>(
+    rootLabel: 'Downloads',
+    rootMode: ProgressMode.parallel,
   );
 
-  // Create a branch.
-  final installation = tree.addBranch(
+  final documents = tree.addBranch(
     parentId: tree.rootId,
-    label: 'Install Software',
-    mode: ProgressMode.sequential,
+    label: 'Documents',
   );
 
-  // Create leaves.
-  final download = tree.addLeaf(
-    parentId: installation,
-    value: 'Download package',
+  final images = tree.addBranch(
+    parentId: tree.rootId,
+    label: 'Images',
   );
 
-  final extract = tree.addLeaf(
-    parentId: installation,
-    value: 'Extract files',
+  // 2. Add downloads.
+  final report = tree.addLeaf(
+    parentId: documents,
+    value: const DownloadTask(
+      url: 'https://example.com/report.pdf',
+      filename: 'report.pdf',
+      destination: '/downloads/documents',
+      expectedBytes: 5000000,
+    ),
   );
 
-  final configure = tree.addLeaf(
-    parentId: installation,
-    value: 'Configure installation',
+  final photo = tree.addLeaf(
+    parentId: images,
+    value: const DownloadTask(
+      url: 'https://example.com/photo.jpg',
+      filename: 'photo.jpg',
+      destination: '/downloads/images',
+      expectedBytes: 2000000,
+    ),
   );
 
-  // Update individual progress.
-  tree.updateProgress(download, Progress.complete);
-  tree.updateProgress(extract, Progress(0.5));
-  tree.updateProgress(configure, Progress.zero);
+  // 3. Update download progress.
+  tree.updateProgress(report, Progress(0.6));
+  tree.updateProgress(photo, Progress(0.3));
 
-  // Retrieve aggregate progress.
-  final root = tree.getNode(tree.rootId);
+  print('Overall progress: ${tree.overallProgress}');
 
-  print('Overall progress: ${root.progress}');
+  // 4. Export the tree into node data.
+  final nodes = tree.toNodes();
+
+  // 5. Convert the exported nodes into your preferred data format
+  // (e.g. JSON, YAML, or a database representation).
+  // DownloadTask values can be converted into corresponding
+  // representations using your own serialization logic.
+
+  // 6. Reconstruct ProgressNodeData<DownloadTask> objects
+  // from the stored data using your own deserialization logic.
+  final restoredNodes = nodes;
+
+  // 7. Restore the tree.
+  final restoredTree = ProgressTree<DownloadTask>.fromNodes(
+    nodes: restoredNodes,
+  );
+
+  print('Restored progress: ${restoredTree.overallProgress}');
 }
 ```
 

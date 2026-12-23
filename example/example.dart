@@ -1,85 +1,73 @@
 import 'package:progress_tree/progress_tree.dart';
 
+class DownloadTask {
+  final String url;
+  final String filename;
+  final String destination;
+  final int expectedBytes;
+
+  const DownloadTask({
+    required this.url,
+    required this.filename,
+    required this.destination,
+    required this.expectedBytes,
+  });
+}
+
 void main() {
-  // Create a tree for tracking software installation.
-  final tree = ProgressTree<String>(rootLabel: 'Software Installation');
-
-  // Step 1: Prepare the environment.
-  final preparation = tree.addBranch(
-    parentId: tree.rootId,
-    label: 'Prepare Environment',
-    mode: ProgressMode.sequential,
+  // 1. Create a download tree.
+  final tree = ProgressTree<DownloadTask>(
+    rootLabel: 'Downloads',
+    rootMode: ProgressMode.parallel,
   );
 
-  for (final task in [
-    'Check system requirements',
-    'Install dependencies',
-    'Configure environment',
-  ]) {
-    tree.addLeaf(
-      parentId: preparation,
-      value: task,
-      progress: Progress.complete,
-    );
-  }
+  final documents = tree.addBranch(parentId: tree.rootId, label: 'Documents');
 
-  // Step 2: Install the software.
-  final installation = tree.addBranch(
-    parentId: tree.rootId,
-    label: 'Install Software',
-    mode: ProgressMode.parallel,
+  final images = tree.addBranch(parentId: tree.rootId, label: 'Images');
+
+  // 2. Add downloads.
+  final report = tree.addLeaf(
+    parentId: documents,
+    value: const DownloadTask(
+      url: 'https://example.com/report.pdf',
+      filename: 'report.pdf',
+      destination: '/downloads/documents',
+      expectedBytes: 5000000,
+    ),
   );
 
-  // Retain leaf IDs so their progress can be updated.
-  final download = tree.addLeaf(
-    parentId: installation,
-    value: 'Download package',
+  final photo = tree.addLeaf(
+    parentId: images,
+    value: const DownloadTask(
+      url: 'https://example.com/photo.jpg',
+      filename: 'photo.jpg',
+      destination: '/downloads/images',
+      expectedBytes: 2000000,
+    ),
   );
 
-  final extract = tree.addLeaf(parentId: installation, value: 'Extract files');
+  // 3. Update download progress.
+  tree.updateProgress(report, Progress(0.6));
+  tree.updateProgress(photo, Progress(0.3));
 
-  final configure = tree.addLeaf(
-    parentId: installation,
-    value: 'Configure installation',
+  print('Overall progress: ${tree.overallProgress}');
+
+  // 4. Export the tree into node data.
+  final nodes = tree.toNodes();
+
+  // 5. Convert the exported nodes into your preferred data format
+  // (e.g. JSON, YAML, or a database representation).
+  // DownloadTask values can be converted into corresponding
+  // representations using your own serialization logic.
+
+  // 6. Reconstruct ProgressNodeData<DownloadTask> objects
+  // from the stored data using your own deserialization logic.
+  final restoredNodes = nodes;
+
+  // 7. Restore the tree.
+  final restoredTree = ProgressTree<DownloadTask>.fromNodes(
+    nodes: restoredNodes,
   );
 
-  // Step 3: Verify the installation.
-  final verification = tree.addBranch(
-    parentId: tree.rootId,
-    label: 'Verify Installation',
-  );
-
-  tree.addLeaf(parentId: verification, value: 'Run verification tests');
-
-  // Update individual leaf progress.
-  tree.updateProgress(
-    download,
-    Progress.complete,
-  ); // equals with Progress (1.0)
-  tree.updateProgress(extract, Progress(0.5));
-  tree.updateProgress(configure, Progress.zero);
-
-  // Retrieve aggregate progress.
-  final root = tree.getNode(tree.rootId);
-
-  print('Task: Software Installation');
-  print('Prepare progress: ${tree.getNode(preparation).progress}');
-  print('Installation progress: ${tree.getNode(installation).progress}');
-  print('Overall progress: ${root.progress}');
-
-  // Expected structure:
-  //
-  // Software Installation (Progress(0.16666666666666666))
-  // |-- Prepare Environment (Progress(0.0))
-  // |   |-- Check system requirements (Progress(0.0))
-  // |   |-- Install dependencies (Progress(0.0))
-  // |   |-- Configure environment (Progress(0.0))
-  // |
-  // |-- Install Software (Progress(0.5))
-  // |   |-- Download package (Progress(1.0))
-  // |   |-- Extract files (Progress(0.5))
-  // |   |-- Configure installation (Progress(0.0))
-  // |
-  // |-- Verify Installation (Progress(0.0))
-  //     |-- Run verification tests (Progress(0.0))
+  print('Restored progress: ${restoredTree.overallProgress}');
 }
