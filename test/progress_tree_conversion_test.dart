@@ -3,6 +3,40 @@ import 'package:progress_tree/progress_tree.dart';
 
 void main() {
   group('Malformed tree restoration', () {
+    test('throws when nodes contain a circular relationship', () {
+      final rootId = NodeId.generate();
+      final firstId = NodeId.generate();
+      final secondId = NodeId.generate();
+
+      final nodes = <ProgressNodeData<String>>[
+        ProgressBranchData<String>(
+          id: rootId,
+          parentId: null,
+          label: 'Root',
+          weight: 1.0,
+          mode: ProgressMode.parallel,
+        ),
+        ProgressBranchData<String>(
+          id: firstId,
+          parentId: secondId,
+          label: 'First',
+          weight: 1.0,
+          mode: ProgressMode.parallel,
+        ),
+        ProgressBranchData<String>(
+          id: secondId,
+          parentId: firstId,
+          label: 'Second',
+          weight: 1.0,
+          mode: ProgressMode.parallel,
+        ),
+      ];
+
+      expect(
+        () => ProgressTree<String>.fromNodes(nodes: nodes),
+        throwsA(isA<InvalidProgressTreeException>()),
+      );
+    });
     test('rejects multiple root nodes', () {
       expect(
         () => ProgressTree<String>.fromNodes(
@@ -420,6 +454,140 @@ void main() {
         tree.getNode(NodeId('b')).availability,
         ProgressAvailability.disabled,
       );
+    });
+  });
+
+  group('toNodes', () {
+    test('exports the root branch', () {
+      final tree = ProgressTree<String>(
+        rootLabel: 'Project',
+        rootMode: ProgressMode.sequential,
+      );
+
+      final nodes = tree.toNodes();
+
+      expect(nodes, hasLength(1));
+
+      final root = nodes.first as ProgressBranchData<String>;
+
+      expect(root.id, tree.rootId);
+      expect(root.parentId, isNull);
+      expect(root.label, 'Project');
+      expect(root.mode, ProgressMode.sequential);
+    });
+
+    test('preserves node data and hierarchy', () {
+      final tree = ProgressTree<String>(
+        rootLabel: 'Project',
+        rootMode: ProgressMode.parallel,
+      );
+
+      final branch = tree.addBranch(
+        parentId: tree.rootId,
+        label: 'Development',
+        weight: 2.0,
+        mode: ProgressMode.sequential,
+      );
+
+      final leaf = tree.addLeaf(
+        parentId: branch,
+        value: 'Implement API',
+        label: 'API',
+        weight: 3.0,
+        progress: Progress(0.5),
+      );
+
+      final nodes = tree.toNodes();
+
+      expect(nodes, hasLength(3));
+
+      final branchData = nodes[1] as ProgressBranchData<String>;
+      final leafData = nodes[2] as ProgressLeafData<String>;
+
+      expect(branchData.id, branch);
+      expect(branchData.parentId, tree.rootId);
+      expect(branchData.label, 'Development');
+      expect(branchData.weight, 2.0);
+      expect(branchData.mode, ProgressMode.sequential);
+
+      expect(leafData.id, leaf);
+      expect(leafData.parentId, branch);
+      expect(leafData.label, 'API');
+      expect(leafData.weight, 3.0);
+      expect(leafData.value, 'Implement API');
+      expect(leafData.progress, Progress(0.5));
+    });
+
+    test('preserves depth-first traversal and child order', () {
+      final tree = ProgressTree<String>();
+
+      final first = tree.addBranch(parentId: tree.rootId);
+      final firstLeaf = tree.addLeaf(parentId: first, value: 'A');
+      final secondLeaf = tree.addLeaf(parentId: first, value: 'B');
+
+      final second = tree.addBranch(parentId: tree.rootId);
+      final thirdLeaf = tree.addLeaf(parentId: second, value: 'C');
+
+      final nodes = tree.toNodes();
+
+      expect(nodes.map((node) => node.id).toList(), [
+        tree.rootId,
+        first,
+        firstLeaf,
+        secondLeaf,
+        second,
+        thirdLeaf,
+      ]);
+    });
+
+    test('returns an unmodifiable list', () {
+      final tree = ProgressTree<String>();
+
+      final nodes = tree.toNodes();
+
+      expect(() => nodes.clear(), throwsUnsupportedError);
+    });
+  });
+
+  group('toNodes and fromNodes', () {
+    test('preserves tree structure and progress after reconstruction', () {
+      final original = ProgressTree<String>(
+        rootLabel: 'Project',
+        rootMode: ProgressMode.sequential,
+      );
+
+      final branch = original.addBranch(
+        parentId: original.rootId,
+        label: 'Development',
+        mode: ProgressMode.parallel,
+      );
+
+      final first = original.addLeaf(
+        parentId: branch,
+        value: 'API',
+        progress: Progress(0.5),
+      );
+
+      final second = original.addLeaf(
+        parentId: branch,
+        value: 'UI',
+        progress: Progress(1.0),
+      );
+
+      final restored = ProgressTree<String>.fromNodes(
+        nodes: original.toNodes(),
+      );
+
+      expect(restored.rootId, original.rootId);
+      expect(restored.nodeCount, original.nodeCount);
+      expect(restored.branchCount, original.branchCount);
+      expect(restored.leafCount, original.leafCount);
+
+      expect(restored.getNode(branch).label, 'Development');
+      expect(restored.getNode(first).progress, Progress(0.5));
+      expect(restored.getNode(second).progress, Progress.complete);
+
+      expect(restored.overallProgress, original.overallProgress);
     });
   });
 }

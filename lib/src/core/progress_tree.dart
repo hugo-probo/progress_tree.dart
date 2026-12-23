@@ -2,7 +2,7 @@ import 'package:progress_tree/src/values/node_id.dart';
 import 'package:progress_tree/src/values/progress.dart';
 import 'package:progress_tree/src/enums/progress_availability.dart';
 import 'package:progress_tree/src/enums/progress_mode.dart';
-import 'package:progress_tree/src/serialization/progress_node_data.dart';
+import 'package:progress_tree/src/dto/progress_node_data.dart';
 import 'package:progress_tree/src/snapshots/progress_node_view.dart';
 import 'package:progress_tree/src/exceptions/progress_tree_exception.dart';
 
@@ -158,6 +158,50 @@ class ProgressTree<T> {
     return tree;
   }
 
+  /// Converts the progress tree into a flat collection of node data.
+  ///
+  /// Nodes are traversed in depth-first order, starting from the root.
+  /// The resulting data preserves node IDs, parent IDs, labels, weights,
+  /// branch modes, leaf values, and leaf progress.
+  List<ProgressNodeData<T>> toNodes() {
+    final result = <ProgressNodeData<T>>[];
+
+    void visit(_ProgressNode<T> node) {
+      switch (node) {
+        case _ProgressBranch<T>():
+          result.add(
+            ProgressBranchData<T>(
+              id: node.id,
+              parentId: node.parentId,
+              label: node.label,
+              weight: node.weight,
+              mode: node.mode,
+            ),
+          );
+
+          for (final childId in node.childrenIds) {
+            visit(_nodes[childId]!);
+          }
+
+        case _ProgressLeaf<T>():
+          result.add(
+            ProgressLeafData<T>(
+              id: node.id,
+              parentId: node.parentId,
+              label: node.label,
+              weight: node.weight,
+              value: node.value,
+              progress: node.progress,
+            ),
+          );
+      }
+    }
+
+    visit(_nodes[rootId]!);
+
+    return List.unmodifiable(result);
+  }
+
   /* PROPERTIES */
 
   Progress get overallProgress =>
@@ -266,6 +310,29 @@ class ProgressTree<T> {
     node.progress = progress;
 
     _recalculateAncestors(node.parentId);
+  }
+
+  /// Completes all descendant leaves of the specified node.
+  ///
+  /// If [id] identifies a leaf, completes that leaf.
+  /// If [id] identifies a branch, completes all descendant leaves.
+  ///
+  /// Branch progress is recalculated from its children.
+  void completeSubtree(NodeId id) {
+    final node = _nodes[id];
+
+    switch (node) {
+      case _ProgressLeaf():
+        updateProgress(id, Progress.complete);
+
+      case _ProgressBranch():
+        for (final childId in node.childrenIds) {
+          completeSubtree(childId);
+        }
+
+      default:
+        throw StateError('Unexpected node type: ${node.runtimeType}');
+    }
   }
 
   /// Updates the weight of a node.

@@ -99,6 +99,35 @@ void main() {
       expect(tree.leafCount, 4);
       expect(tree.nodeCount, 7);
     });
+
+    test('throws when adding a branch with an existing ID', () {
+      final tree = ProgressTree<String>();
+
+      final branchId = tree.addBranch(
+        parentId: tree.rootId,
+        id: NodeId('existing'),
+      );
+
+      expect(
+        () => tree.addBranch(parentId: tree.rootId, id: branchId),
+        throwsA(isA<InvalidNodeOperationException>()),
+      );
+    });
+
+    test('throws when adding a leaf with an existing ID', () {
+      final tree = ProgressTree<String>();
+
+      final leafId = tree.addLeaf(
+        parentId: tree.rootId,
+        value: 'Task A',
+        id: NodeId('existing'),
+      );
+
+      expect(
+        () => tree.addLeaf(parentId: tree.rootId, value: 'Task B', id: leafId),
+        throwsA(isA<InvalidNodeOperationException>()),
+      );
+    });
   });
 
   group('Progress aggregation', () {
@@ -370,6 +399,16 @@ void main() {
       expect(tree.getNode(id).label, 'New');
     });
 
+    test('throws when updating the label of a nonexistent node', () {
+      final tree = ProgressTree<String>();
+      final unknownId = NodeId.generate();
+
+      expect(
+        () => tree.updateLabel(unknownId, label: 'Updated label'),
+        throwsA(isA<NodeNotFoundException>()),
+      );
+    });
+
     test('updates leaf value', () {
       final tree = ProgressTree<String>();
       final id = tree.addLeaf(parentId: tree.getRoot().id, value: 'Old');
@@ -393,6 +432,17 @@ void main() {
       final branch = tree.getNode(branchId) as ProgressBranchView<String>;
 
       expect(branch.mode, ProgressMode.sequential);
+    });
+
+    test('throws when updating mode of a leaf node', () {
+      final tree = ProgressTree<String>();
+
+      final leafId = tree.addLeaf(parentId: tree.rootId, value: 'Task');
+
+      expect(
+        () => tree.updateMode(leafId, ProgressMode.sequential),
+        throwsA(isA<InvalidNodeOperationException>()),
+      );
     });
   });
 
@@ -975,6 +1025,84 @@ void main() {
 
         expect(tree.getNode(leafId).progress, Progress.zero);
       });
+    });
+  });
+
+  group('completeSubtree', () {
+    test('completes a leaf', () {
+      final tree = ProgressTree<String>();
+      final leafId = tree.addLeaf(
+        parentId: tree.rootId,
+        value: 'Task',
+        progress: Progress(0.3),
+      );
+
+      tree.completeSubtree(leafId);
+
+      expect(tree.getNode(leafId).progress, Progress.complete);
+      expect(tree.overallProgress, Progress.complete);
+    });
+
+    test('completes all leaves in a branch', () {
+      final tree = ProgressTree<String>();
+      final branchId = tree.addBranch(parentId: tree.rootId);
+
+      final first = tree.addLeaf(
+        parentId: branchId,
+        value: 'Task A',
+        progress: Progress(0.2),
+      );
+
+      final second = tree.addLeaf(
+        parentId: branchId,
+        value: 'Task B',
+        progress: Progress(0.5),
+      );
+
+      tree.completeSubtree(branchId);
+
+      expect(tree.getNode(first).progress, Progress.complete);
+      expect(tree.getNode(second).progress, Progress.complete);
+      expect(tree.getNode(branchId).progress, Progress.complete);
+    });
+
+    test('completes nested branches recursively', () {
+      final tree = ProgressTree<String>();
+
+      final branch = tree.addBranch(parentId: tree.rootId);
+      final nested = tree.addBranch(parentId: branch);
+
+      final first = tree.addLeaf(parentId: nested, value: 'Task A');
+
+      final second = tree.addLeaf(parentId: branch, value: 'Task B');
+
+      tree.completeSubtree(branch);
+
+      expect(tree.getNode(first).progress, Progress.complete);
+      expect(tree.getNode(second).progress, Progress.complete);
+      expect(tree.getNode(branch).progress, Progress.complete);
+      expect(tree.getNode(nested).progress, Progress.complete);
+    });
+
+    test('does not affect nodes outside the specified subtree', () {
+      final tree = ProgressTree<String>();
+
+      final target = tree.addBranch(parentId: tree.rootId);
+      final other = tree.addLeaf(parentId: tree.rootId, value: 'Other');
+
+      final targetLeaf = tree.addLeaf(parentId: target, value: 'Target');
+
+      tree.completeSubtree(target);
+
+      expect(tree.getNode(targetLeaf).progress, Progress.complete);
+      expect(tree.getNode(other).progress, Progress.zero);
+    });
+
+    test('completes an empty branch without errors', () {
+      final tree = ProgressTree<String>();
+      final branch = tree.addBranch(parentId: tree.rootId);
+
+      expect(() => tree.completeSubtree(branch), returnsNormally);
     });
   });
 }
