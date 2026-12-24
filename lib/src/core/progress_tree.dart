@@ -40,6 +40,40 @@ class ProgressTree<T> {
 
   ProgressTree._({required this._nodes, required this.rootId});
 
+  /// Creates an independent copy of this progress tree.
+  ///
+  /// Node instances and child lists are copied, but leaf values of type [T]
+  /// retain their original references (shallow copy).
+  ProgressTree<T> clone() {
+    final clonedNodes = <NodeId, _ProgressNode<T>>{};
+
+    for (final entry in _nodes.entries) {
+      final node = entry.value;
+
+      clonedNodes[entry.key] = switch (node) {
+        _ProgressBranch<T>() => _ProgressBranch<T>(
+          id: node.id,
+          parentId: node.parentId,
+          label: node.label,
+          weight: node.weight,
+          mode: node.mode,
+          childrenIds: node.childrenIds,
+          aggregateProgress: node.aggregateProgress,
+        ),
+        _ProgressLeaf<T>() => _ProgressLeaf<T>(
+          id: node.id,
+          parentId: node.parentId,
+          label: node.label,
+          weight: node.weight,
+          value: node.value,
+          progress: node.progress,
+        ),
+      };
+    }
+
+    return ProgressTree<T>._(nodes: clonedNodes, rootId: rootId);
+  }
+
   /// Creates a progress tree from an existing collection of nodes.
   ///
   /// Validates the supplied nodes and their hierarchical relationships.
