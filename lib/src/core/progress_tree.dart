@@ -353,20 +353,11 @@ class ProgressTree<T> {
   ///
   /// Branch progress is recalculated from its children.
   void completeSubtree(NodeId id) {
-    final node = _nodes[id];
-
-    switch (node) {
-      case _ProgressLeaf():
-        updateProgress(id, Progress.complete);
-
-      case _ProgressBranch():
-        for (final childId in node.childrenIds) {
-          completeSubtree(childId);
-        }
-
-      default:
-        throw StateError('Unexpected node type: ${node.runtimeType}');
+    if (!_nodes.containsKey(id)) {
+      throw NodeNotFoundException(id);
     }
+    _completeSubtreeRecursive(id);
+    _recalculateAncestors(id);
   }
 
   /// Updates the weight of a node.
@@ -546,6 +537,25 @@ class ProgressTree<T> {
   }
 
   /* INTERNAL CALCULATION & HELPER */
+
+  void _completeSubtreeRecursive(NodeId id) {
+    final node = _nodes[id];
+
+    switch (node) {
+      case _ProgressLeaf():
+        node.progress = Progress.complete;
+
+      case _ProgressBranch():
+        for (final childId in node.childrenIds) {
+          _completeSubtreeRecursive(childId);
+        }
+
+        _recalculateBranch(node);
+
+      default:
+        break;
+    }
+  }
 
   bool _isNodeComplete(_ProgressNode<T> node) {
     return switch (node) {
