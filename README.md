@@ -20,7 +20,7 @@ Add `progress_tree` to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  progress_tree: ^1.1.0
+  progress_tree: ^1.2.0
 ```
 
 Or run:
