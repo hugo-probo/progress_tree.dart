@@ -2,6 +2,29 @@ import 'package:test/test.dart';
 import 'package:progress_tree/progress_tree.dart';
 
 void main() {
+  group('moveBefore', () {
+    test('throws when target is the root node', () {
+      final tree = ProgressTree<String>();
+      final first = tree.addLeaf(parentId: tree.rootId, value: 'First');
+
+      expect(
+        () => tree.moveBefore(first, tree.rootId),
+        throwsA(isA<InvalidNodeOperationException>()),
+      );
+    });
+  });
+
+  group('moveAfter', () {
+    test('throws when target is the root node', () {
+      final tree = ProgressTree<String>();
+      final first = tree.addLeaf(parentId: tree.rootId, value: 'First');
+
+      expect(
+        () => tree.moveAfter(first, tree.rootId),
+        throwsA(isA<InvalidNodeOperationException>()),
+      );
+    });
+  });
   group('Weight validation', () {
     late ProgressTree<String> tree;
     late NodeId rootId;

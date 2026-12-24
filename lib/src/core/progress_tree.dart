@@ -444,6 +444,7 @@ class ProgressTree<T> {
   ///
   /// The target node determines the new position.
   void moveBefore(NodeId id, NodeId targetId) {
+    _validateTargetIsNotRoot(targetId);
     _validateMove(id, targetId);
 
     final target = _nodes[targetId]!;
@@ -456,6 +457,7 @@ class ProgressTree<T> {
   ///
   /// The target node determines the new position.
   void moveAfter(NodeId id, NodeId targetId) {
+    _validateTargetIsNotRoot(targetId);
     _validateMove(id, targetId);
 
     final target = _nodes[targetId]!;
@@ -513,7 +515,7 @@ class ProgressTree<T> {
 
   bool _isNodeComplete(_ProgressNode<T> node) {
     if (node is _ProgressLeaf<T>) {
-      return node.progress == Progress.complete;
+      return node.progress.isComplete;
     }
 
     final branch = node as _ProgressBranch<T>;
@@ -566,6 +568,14 @@ class ProgressTree<T> {
     if (id == destinationId || _isDescendantOf(destinationId, id)) {
       throw InvalidNodeOperationException(
         'Cannot move a node inside itself or its descendant.',
+      );
+    }
+  }
+
+  void _validateTargetIsNotRoot(NodeId targetId) {
+    if (targetId == rootId) {
+      throw InvalidNodeOperationException(
+        'Cannot move relative to the root node.',
       );
     }
   }
