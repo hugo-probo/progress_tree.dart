@@ -1,12 +1,10 @@
 # Progress Tree
 
-A Dart library for managing hierarchical progress through sequential and parallel structures.
-
-Progress Tree is a library for modeling hierarchical progression through nested branches and leaves, tracking individual progress, and automatically calculating aggregate progress across the hierarchy.
+**ProgressTree** is a lightweight, UI-independent Dart library for modeling hierarchical progression through sequential and parallel structures. It provides a simple API for managing nested branches and leaves, tracking individual progress, and automatically calculating aggregate progress.
 
 ## Features
 
-- **Hierarchical structure** – Organize structures using nested branches and leaves.
+- **Mutable hierarchical structure** – Dynamically create, modify, and organize nested branches and leaves.
 - **Progress tracking** – Assign and update individual leaf progress.
 - **Sequential mode** – Manage child nodes in order, controlling their availability and how their progress contributes to the parent.
 - **Parallel mode** – Allow child nodes to progress independently and aggregate their progress into the parent.
