@@ -514,14 +514,12 @@ class ProgressTree<T> {
   /* INTERNAL CALCULATION & HELPER */
 
   bool _isNodeComplete(_ProgressNode<T> node) {
-    if (node is _ProgressLeaf<T>) {
-      return node.progress.isComplete;
-    }
-
-    final branch = node as _ProgressBranch<T>;
-
-    return branch.childrenIds.isNotEmpty &&
-        branch.childrenIds.every((id) => _isNodeComplete(_nodes[id]!));
+    return switch (node) {
+      _ProgressLeaf<T>() => node.progress.isComplete,
+      _ProgressBranch<T>() =>
+        node.childrenIds.isNotEmpty &&
+            node.childrenIds.every((id) => _isNodeComplete(_nodes[id]!)),
+    };
   }
 
   _ProgressBranch<T> _getBranch(NodeId id) {
