@@ -277,6 +277,14 @@ Both modes use the same weighted progress formula but differ in child-node avail
 - Zero-weight children are excluded from the calculation.
 - If all children have zero weight, progress is `0.0`.
 
+## Roadmap
+
+### 2.0.0
+
+- Configurable zero-weight fallback strategies.
+- Tree-level default aggregation strategy.
+- Per-branch aggregation strategy overrides.
+
 ## API Documentation
 
 For detailed API documentation, see the [API reference](https://pub.dev/documentation/progress_tree/latest/).
